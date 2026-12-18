@@ -5,29 +5,31 @@
 //  Created by govardhan singh bhati on 10/08/25.
 //
 
-import Combine
+import Observation
 import SwiftData
 import SwiftUI
 
 // MARK: - Bill ViewModel
 /// Manages the state and business logic for the main `BillView`.
+@Observable
 @MainActor
-class BillViewModel: ObservableObject {
+class BillViewModel {
     /// The final, sorted list of all upcoming bills, including both manual and automatic credit card reminders.
-    @Published var combinedBills: [BillModel] = []
+    var combinedBills: [BillModel] = []
     /// The list of all borrow and lend items.
-    @Published var borrowLendItems: [BorrowLendModel] = []
+    var borrowLendItems: [BorrowLendModel] = []
     
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+    var isLoading: Bool = false
+    var errorMessage: String?
     
-    @Published var totalUpcomingBills: Double = 0
-    @Published var totalBorrowed: Double = 0
-    @Published var totalLent: Double = 0
+    var totalUpcomingBills: Double = 0
+    var totalBorrowed: Double = 0
+    var totalLent: Double = 0
     
     private let useCase: BillUseCaseProtocol
     private let dataUpdateService: DataUpdateServiceProtocol
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored
+    nonisolated(unsafe) private var observationTask: Task<Void, Never>?
     
     init(useCase: BillUseCaseProtocol, dataUpdateService: DataUpdateServiceProtocol) {
         self.useCase = useCase
@@ -35,11 +37,18 @@ class BillViewModel: ObservableObject {
         setupSubscriptions()
     }
     
+    deinit {
+        observationTask?.cancel()
+    }
+    
     private func setupSubscriptions() {
-        dataUpdateService.billUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in Task { await self?.load() } }
-            .store(in: &cancellables)
+        let billStream = dataUpdateService.billUpdates()
+        observationTask = Task { [weak self] in
+            for await _ in billStream {
+                guard let self, !Task.isCancelled else { return }
+                await self.load()
+            }
+        }
     }
     
     /// Loads the latest data from the UseCase.

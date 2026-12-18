@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 import SwiftUI
 
@@ -14,31 +15,32 @@ import SwiftUI
 ///
 /// This ViewModel handles data entry for both creating a new card and updating an existing one.
 /// It includes validation logic and communicates with the SwiftData `ModelContext` to save changes.
+@Observable
 @MainActor
-class AddCardViewModel: ObservableObject {
+class AddCardViewModel {
     
-    // MARK: - Published Properties
+    // MARK: - Observable Properties
     // These properties are bound to the UI fields in the AddCardSheet.
     
     // --- General Card Info ---
-    @Published var cardHolderName: String = ""
-    @Published var cardNumber: String = ""
-    @Published var expiryDate: Date = .now
-    @Published var providerType: CardProvider = .masterCard
-    @Published var cardDesign: CardDesign = .black
-    @Published var bankName: String = ""
+    var cardHolderName: String = ""
+    var cardNumber: String = ""
+    var expiryDate: Date = .now
+    var providerType: CardProvider = .masterCard
+    var cardDesign: CardDesign = .black
+    var bankName: String = ""
     
     // --- Card Type ---
-    @Published var cardType: CardType = .credit
+    var cardType: CardType = .credit
     
     // --- Debit Card Specific ---
-    @Published var selectedBankAccount: AccountModel?
+    var selectedBankAccount: AccountModel?
     
     // --- Credit Card Specific ---
-    @Published var creditLimit: String = ""
-    @Published var outstandingBalance: String = "" // Added
-    @Published var billingDate: String = ""
-    @Published var paymentDueDate: String = ""
+    var creditLimit: String = ""
+    var outstandingBalance: String = "" // Added
+    var billingDate: String = ""
+    var paymentDueDate: String = ""
     
     // MARK: - State Management
     

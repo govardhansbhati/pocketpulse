@@ -12,10 +12,10 @@ import UIKit
 /// A view that allows the user to manage their application data, including exporting and resetting.
 struct DataManagementView: View {
     // MARK: - Properties
-    @StateObject private var viewModel: DataManagementViewModel
+    @State private var viewModel: DataManagementViewModel
     
     init(viewModel: DataManagementViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
     
     var body: some View {

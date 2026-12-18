@@ -9,7 +9,7 @@ import SwiftUI
 /// A view that allows the user to add a new bill or edit an existing one, including scheduling reminders.
 struct AddBillSheet: View {
     @Environment(\.dismiss) var dismiss
-    @StateObject private var viewModel: AddBillViewModel
+    @State private var viewModel: AddBillViewModel
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
@@ -17,7 +17,7 @@ struct AddBillSheet: View {
     var onSave: () -> Void
     
     init(viewModel: AddBillViewModel, billToEdit: BillModel? = nil, onSave: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
         self.billToEdit = billToEdit
         self.onSave = onSave
     }

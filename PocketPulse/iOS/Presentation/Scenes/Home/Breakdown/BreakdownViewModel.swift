@@ -5,15 +5,16 @@
 //  Created by govardhan singh on 02/01/26.
 //
 
-import Combine
 import Foundation
+import Observation
 
+@Observable
 @MainActor
-class BreakdownViewModel: ObservableObject {
-    @Published var accounts: [AccountModel] = []
-    @Published var totalBalance: Double = 0
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+class BreakdownViewModel {
+    var accounts: [AccountModel] = []
+    var totalBalance: Double = 0
+    var isLoading: Bool = false
+    var errorMessage: String?
     
     private let walletUseCase: WalletUseCaseProtocol
     

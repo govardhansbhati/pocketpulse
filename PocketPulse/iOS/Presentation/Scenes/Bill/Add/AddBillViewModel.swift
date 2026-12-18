@@ -5,21 +5,23 @@
 //  Created by govardhan singh bhati on 10/08/25.
 //
 
+import Observation
 import SwiftData
 import SwiftUI
 
 /// Manages the state and logic for the `AddBillSheet`.
+@Observable
 @MainActor
-class AddBillViewModel: ObservableObject {
-    @Published var title = ""
-    @Published var amount = ""
-    @Published var dueDate = Date()
+class AddBillViewModel {
+    var title = ""
+    var amount = ""
+    var dueDate = Date()
     
     // --- Reminder Properties ---
     /// Controls whether a notification should be scheduled for this bill.
-    @Published var shouldSendReminder = true
+    var shouldSendReminder = true
     /// The selected reminder option (e.g., 1 day before).
-    @Published var reminderOption: ReminderOption = .oneDayBefore
+    var reminderOption: ReminderOption = .oneDayBefore
     
     private var billToEdit: BillModel?
     var isEditing: Bool { billToEdit != nil }

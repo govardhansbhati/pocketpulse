@@ -11,27 +11,28 @@ import SwiftUI
 // MARK: - Home Navigation Stack
 struct HomeNavigationStack: View {
     @Environment(\.modelContext) private var context
+    @Environment(AppDI.self) private var appDI
     @State private var path = NavigationPath()
     @State private var presentingSheet: HomeRoute.Sheet?
 
     var body: some View {
         NavigationStack(path: $path) {
-            HomeFactory(context: context).makeHomeView() // injected HomeView
+            appDI.homeFactory(context: context).makeHomeView()
                 .navigationDestination(for: HomeRoute.self) { route in
-                    route.destination(context: context)
+                    route.destination(context: context, appDI: appDI)
                 }
         }
         .sheet(item: $presentingSheet) { sheet in
             switch sheet {
             case .addCard(let card):
-                WalletFactory(context: context).makeAddCardSheet(cardToEdit: card, onSave: {})
+                appDI.walletFactory(context: context).makeAddCardSheet(cardToEdit: card, onSave: {})
             case .balanceBreakdown:
-                 HomeFactory(context: context).makeBreakdownView()
+                appDI.homeFactory(context: context).makeBreakdownView()
                     .presentationDetents([.medium, .large])
             case .addExpense:
-                TransactionFactory(context: context).makeAddExpenseView()
+                appDI.transactionFactory(context: context).makeAddExpenseView()
             case .addIncome:
-                TransactionFactory(context: context).makeAddIncomeView()
+                appDI.transactionFactory(context: context).makeAddIncomeView()
             }
         }
         .environment(\.navigateHome, NavigateAction { route in path.append(route) })
@@ -48,24 +49,24 @@ enum HomeRoute: Hashable {
 
     // The destination builder for pushed views
     @MainActor @ViewBuilder
-    func destination(context: ModelContext) -> some View {
+    func destination(context: ModelContext, appDI: AppDI) -> some View {
         switch self {
         case .transactionList:
-            TransactionFactory(context: context).makeTransactionListView()
+            appDI.transactionFactory(context: context).makeTransactionListView()
         case .allCards:
-            WalletFactory(context: context).makeWalletView() // Reuse WalletView as All Cards
+            appDI.walletFactory(context: context).makeWalletView()
         case .notification:
-            NotificationFactory(context: context).makeNotificationView()
+            appDI.notificationFactory(context: context).makeNotificationView()
         }
     }
-    
+
     // The Sheet enum now includes the balance breakdown case
     enum Sheet: Identifiable {
         case addCard(CardModel?)
         case balanceBreakdown
         case addExpense
         case addIncome
-        
+
         var id: String {
             switch self {
             case .addCard: return "addOrEditCard"

@@ -13,14 +13,14 @@ struct StaticsView: View {
     /// The SwiftData model context, used for performing database operations like deletion.
     @Environment(\.modelContext) private var context
     /// The ViewModel that manages the state and business logic for this view.
-    @StateObject private var viewModel: StaticsViewModel
+    @State private var viewModel: StaticsViewModel
     
     init(viewModel: StaticsViewModel? = nil) {
         if let vm = viewModel {
-            _viewModel = StateObject(wrappedValue: vm)
+            _viewModel = State(initialValue: vm)
         } else {
              // Default mostly useful for preview or if specific injection isn't needed
-            _viewModel = StateObject(wrappedValue: StaticsViewModel(
+            _viewModel = State(initialValue: StaticsViewModel(
                 useCase: MockStaticsUseCase(),
                 transactionUseCase: MockTransactionUseCase(),
                 dataUpdateService: DataUpdateService.shared

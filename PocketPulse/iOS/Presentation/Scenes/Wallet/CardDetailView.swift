@@ -9,10 +9,10 @@ import SwiftUI
 // MARK: - Card Detail View (New)
 struct CardDetailView: View {
     @Environment(\.presentWalletSheet) private var presentSheet
-    @StateObject private var viewModel: CardDetailViewModel
+    @State private var viewModel: CardDetailViewModel
     
     init(card: CardModel) {
-        _viewModel = StateObject(wrappedValue: CardDetailViewModel(card: card))
+        _viewModel = State(initialValue: CardDetailViewModel(card: card))
     }
     
     var body: some View {

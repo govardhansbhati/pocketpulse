@@ -53,8 +53,11 @@ struct PocketPulseApp: App {
             )
             // Inject the model container environment for SwiftData
             .modelContainer(appDI.modelContainer)
-            // Inject global view models
+            // Inject global DI container and observable dependencies
+            .environment(appDI)
             .environment(appDI.profileViewModel)
+            .environment(appDI.navigationCoordinator)
+            .environment(appDI.transactionDetectionManager)
             // Error Alert for startup issues
             .alert(
                 AppStrings.Error.appErrorTitle, isPresented: Binding(

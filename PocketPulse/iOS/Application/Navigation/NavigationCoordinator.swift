@@ -5,6 +5,7 @@
 //  Created by govardhan singh on 02/01/26.
 //
 
+import Observation
 import SwiftUI
 
 /// Defines the high-level routes for the application.
@@ -15,13 +16,14 @@ enum AppRoute {
 }
 
 /// A coordinator that manages the root navigation state of the application.
+@Observable
 @MainActor
-final class NavigationCoordinator: ObservableObject {
+final class NavigationCoordinator {
     
-    // MARK: - Published State
+    // MARK: - State
     
     /// The current route determining which root view is displayed.
-    @Published var currentRoute: AppRoute = .splash
+    var currentRoute: AppRoute = .splash
     
     // MARK: - Navigation Methods
     

@@ -6,20 +6,22 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 import SwiftUI
 
 // MARK: - Add Expense ViewModel
+@Observable
 @MainActor
-class AddExpenseViewModel: ObservableObject {
-    @Published var title: String = ""
-    @Published var amount: String = ""
-    @Published var category: TransactionCategory = .food
-    @Published var date: Date = .now
+class AddExpenseViewModel {
+    var title: String = ""
+    var amount: String = ""
+    var category: TransactionCategory = .food
+    var date: Date = .now
     
     // --- Data Sources ---
-    @Published var accounts: [AccountModel] = []
-    @Published var cards: [CardModel] = []
+    var accounts: [AccountModel] = []
+    var cards: [CardModel] = []
     
     // This enum will hold the selected payment source, whether it's an account or a card.
     enum PaymentSource: Hashable, Identifiable {
@@ -44,7 +46,7 @@ class AddExpenseViewModel: ObservableObject {
         }
     }
     
-    @Published var selectedPaymentSource: PaymentSource?
+    var selectedPaymentSource: PaymentSource?
     
     private let transactionUseCase: TransactionUseCaseProtocol
     private let accountUseCase: AccountUseCaseProtocol

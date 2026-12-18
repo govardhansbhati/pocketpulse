@@ -6,18 +6,20 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 import SwiftUI
 
+@Observable
 @MainActor
-class AddIncomeViewModel: ObservableObject {
-    @Published var title: String = ""
-    @Published var amount: String = ""
-    @Published var category: TransactionCategory = .salary // Default income category
-    @Published var date: Date = .now
-    @Published var selectedAccount: AccountModel?
+class AddIncomeViewModel {
+    var title: String = ""
+    var amount: String = ""
+    var category: TransactionCategory = .salary // Default income category
+    var date: Date = .now
+    var selectedAccount: AccountModel?
     
-    @Published var accounts: [AccountModel] = []
+    var accounts: [AccountModel] = []
     
     private let transactionUseCase: TransactionUseCaseProtocol
     private let accountUseCase: AccountUseCaseProtocol

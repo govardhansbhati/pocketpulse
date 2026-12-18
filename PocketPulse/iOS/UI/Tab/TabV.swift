@@ -14,25 +14,28 @@ import SwiftUI
 struct TabV: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    
-    @ObservedObject private var detectionManager = TransactionDetectionManager.shared
-    
+    @Environment(AppDI.self) private var appDI
+
     @State private var showingAddExpense = false
     @State private var showingAddIncome = false
     @State private var showingAddTransfer = false
     @State private var isPlusButtonExpanded = false
     @State private var reviewingTransaction: DetectedTransaction?
-    
+
     // State to control the side menu's visibility
     @State private var isSideMenuShowing = false
-    
+
+    private var detectionManager: TransactionDetectionManager {
+        appDI.transactionDetectionManager
+    }
+
     var body: some View {
         ZStack {
             // The main content of the app (the tab bar and the FAB)
             GeometryReader { geo in
                 ZStack(alignment: .bottom) {
                     TabbarView(isPlusButtonExpanded: $isPlusButtonExpanded)
-                    
+
                     ExpandingActionButton(
                         isExpanded: $isPlusButtonExpanded,
                         size: geo.size,
@@ -53,7 +56,7 @@ struct TabV: View {
                         transaction: detected,
                         onQuickAdd: {
                             Task {
-                                let factory = TransactionFactory(context: context)
+                                let factory = appDI.transactionFactory(context: context)
                                 try? await factory.makeUseCase().quickAdd(detected: detected)
                                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                                     detectionManager.dismissTransaction(detected)
@@ -86,7 +89,7 @@ struct TabV: View {
                     reviewingTransaction = nil
                 }
             }) {
-                TransactionFactory(context: context).makeAddExpenseView(initialData: reviewingTransaction)
+                appDI.transactionFactory(context: context).makeAddExpenseView(initialData: reviewingTransaction)
             }
             .sheet(isPresented: $showingAddIncome, onDismiss: {
                 if let reviewing = reviewingTransaction {
@@ -94,14 +97,13 @@ struct TabV: View {
                     reviewingTransaction = nil
                 }
             }) {
-                TransactionFactory(context: context).makeAddIncomeView(initialData: reviewingTransaction)
+                appDI.transactionFactory(context: context).makeAddIncomeView(initialData: reviewingTransaction)
             }
             .sheet(isPresented: $showingAddTransfer) {
-                TransactionFactory(context: context).makeAddTransferView()
+                appDI.transactionFactory(context: context).makeAddTransferView()
             }
-            
+
             ProfileNavigationStack(isShowing: $isSideMenuShowing)
-            
         }
         .onAppear {
             detectionManager.checkForClipboardTransaction()
@@ -122,9 +124,11 @@ struct TabV: View {
         .clipped()
     }
 }
-// Wrapper views to handle dependency injection using the environment context
 
 #Preview {
+    let appDI = AppDI.preview()
     TabV()
-        .modelContainer(for: [TransactionModel.self, AccountModel.self, CardModel.self], inMemory: true)
+        .modelContainer(appDI.modelContainer)
+        .environment(appDI)
+        .environment(appDI.profileViewModel)
 }

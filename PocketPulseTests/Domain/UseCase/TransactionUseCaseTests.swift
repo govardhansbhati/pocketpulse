@@ -109,15 +109,17 @@ struct TransactionUseCaseTests {
         // Given
         let sourceAccount = AccountModel(
             name: "HDFC Checking",
+            type: .savings,
+            balance: 5000.0,
             institution: "HDFC",
-            accountType: .savings,
-            balance: 5000.0
+            orderIndex: 0
         )
         let destinationAccount = AccountModel(
             name: "SBI Savings",
+            type: .savings,
+            balance: 2000.0,
             institution: "SBI",
-            accountType: .savings,
-            balance: 2000.0
+            orderIndex: 1
         )
         try await accountService.add(sourceAccount)
         try await accountService.add(destinationAccount)

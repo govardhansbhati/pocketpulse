@@ -14,7 +14,7 @@ struct AddCardSheet: View {
     @Environment(\.modelContext) var context
     @Query private var accounts: [AccountModel]
     
-    @StateObject private var viewModel: AddCardViewModel
+    @State private var viewModel: AddCardViewModel
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
@@ -22,7 +22,7 @@ struct AddCardSheet: View {
     var onSave: () -> Void
     
     init(viewModel: AddCardViewModel, cardToEdit: CardModel? = nil, onSave: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
         self.cardToEdit = cardToEdit
         self.onSave = onSave
     }

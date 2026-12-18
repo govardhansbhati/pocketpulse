@@ -6,12 +6,14 @@
 //
 
 import Foundation
+import Observation
 
+@Observable
 @MainActor
-final class NotificationViewModel: ObservableObject {
-    @Published var notifications: [NotificationModel] = []
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+final class NotificationViewModel {
+    var notifications: [NotificationModel] = []
+    var isLoading: Bool = false
+    var errorMessage: String?
     
     private let useCase: NotificationUseCaseProtocol
     

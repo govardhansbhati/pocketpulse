@@ -5,6 +5,7 @@
 //  Created by govardhan singh bhati on 29/08/25.
 //
 
+import SwiftData
 import SwiftUI
 
 /// A view that presents a side menu with user profile and app settings.
@@ -14,6 +15,7 @@ struct SideMenuView: View {
     
     @Environment(ProfileViewModel.self) private var userProfile
     @Environment(\.modelContext) private var context
+    @Environment(AppDI.self) private var appDI
     
     var body: some View {
         ZStack {
@@ -75,7 +77,7 @@ struct SideMenuView: View {
                                         destination: SecuritySettingsView())
                                 menuRow(title: AppStrings.Profile.menuDataManagement,
                                         icon: AppAssets.Icons.icloudAndArrowDownFill,
-                                        destination: ProfileFactory(context: context).makeDataManagementView())
+                                        destination: appDI.profileFactory(context: context).makeDataManagementView())
                             }
                         }
                         

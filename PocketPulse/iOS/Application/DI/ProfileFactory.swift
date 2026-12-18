@@ -8,24 +8,20 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct ProfileFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
+
+    func makeDataManagementUseCase() -> DataManagementUseCaseProtocol {
+        appDI.makeDataManagementUseCase(context: context)
     }
-    
-    @MainActor func makeDataManagementUseCase() -> DataManagementUseCaseProtocol {
-        container.makeDataManagementUseCase(context: context)
-    }
-    
-    @MainActor func makeDataManagementViewModel() -> DataManagementViewModel {
+
+    func makeDataManagementViewModel() -> DataManagementViewModel {
         DataManagementViewModel(useCase: makeDataManagementUseCase())
     }
-    
-    @MainActor func makeDataManagementView() -> some View {
+
+    func makeDataManagementView() -> some View {
         DataManagementView(viewModel: makeDataManagementViewModel())
     }
 }

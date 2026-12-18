@@ -27,7 +27,7 @@ enum BillSection: String, CaseIterable, Identifiable {
 /// The main view for the Bills tab, displaying lists of bills and borrow/lend items.
 struct BillView: View {
     // MARK: - Properties
-    @StateObject private var viewModel: BillViewModel
+    @State private var viewModel: BillViewModel
     
     // Environment actions for navigation and sheet presentation
     @Environment(\.navigateBill) private var navigate
@@ -41,11 +41,11 @@ struct BillView: View {
     // init with ViewModel
     init(viewModel: BillViewModel? = nil) {
         if let vm = viewModel {
-            _viewModel = StateObject(wrappedValue: vm)
+            _viewModel = State(initialValue: vm)
         } else {
             // Fallback for previews or direct usage without factory (though factory is preferred)
-            _viewModel = StateObject(wrappedValue: BillViewModel(useCase: MockBillUseCase(),
-                                                                 dataUpdateService: DataUpdateService.shared))
+            _viewModel = State(initialValue: BillViewModel(useCase: MockBillUseCase(),
+                                                           dataUpdateService: DataUpdateService.shared))
         }
     }
     

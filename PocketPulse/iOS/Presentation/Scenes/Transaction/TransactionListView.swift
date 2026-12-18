@@ -10,11 +10,11 @@ import SwiftUI
 
 // MARK: - Transaction List View
 struct TransactionListView: View {
-    @StateObject private var viewModel: TransactionListViewModel
+    @State private var viewModel: TransactionListViewModel
     @State private var transactionToDelete: TransactionModel?
 
     init(viewModel: TransactionListViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {

@@ -6,13 +6,15 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 
+@Observable
 @MainActor
-final class TransactionListViewModel: ObservableObject {
-    @Published var transactions: [TransactionModel] = []
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+final class TransactionListViewModel {
+    var transactions: [TransactionModel] = []
+    var isLoading: Bool = false
+    var errorMessage: String?
     
     private let useCase: TransactionUseCaseProtocol
     // We still need the service to fetch all transactions if not provided or if we want to rely on the use case for fetching too.

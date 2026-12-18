@@ -6,15 +6,17 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 import SwiftUI
 
+@Observable
 @MainActor
-final class AddTransferViewModel: ObservableObject {
-    @Published var title: String = ""
-    @Published var amount: String = ""
-    @Published var date: Date = .now
-    @Published var selectedFromAccount: AccountModel? {
+final class AddTransferViewModel {
+    var title: String = ""
+    var amount: String = ""
+    var date: Date = .now
+    var selectedFromAccount: AccountModel? {
         didSet {
             // Automatically clear or adjust to-account if it conflicts with from-account
             if selectedToAccount?.id == selectedFromAccount?.id {
@@ -22,8 +24,8 @@ final class AddTransferViewModel: ObservableObject {
             }
         }
     }
-    @Published var selectedToAccount: AccountModel?
-    @Published var accounts: [AccountModel] = []
+    var selectedToAccount: AccountModel?
+    var accounts: [AccountModel] = []
     
     var availableToAccounts: [AccountModel] {
         guard let from = selectedFromAccount else { return accounts }

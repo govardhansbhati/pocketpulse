@@ -8,37 +8,33 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct HomeFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
-    }
-    
-    @MainActor func makeUseCase() -> HomeUseCaseProtocol {
-        let accounts = container.makeAccountsService(context: context)
-        let cards = container.makeCardsService(context: context)
-        let transactions = container.makeTransactionsService(context: context)
+
+    func makeUseCase() -> HomeUseCaseProtocol {
+        let accounts = appDI.makeAccountsService(context: context)
+        let cards = appDI.makeCardsService(context: context)
+        let transactions = appDI.makeTransactionsService(context: context)
         return HomeUseCase(accounts: accounts, cards: cards, transactions: transactions)
     }
-    
-    @MainActor func makeHomeViewModel() -> HomeViewModel {
+
+    func makeHomeViewModel() -> HomeViewModel {
         HomeViewModel(
             useCase: makeUseCase(),
-            transactionUseCase: container.makeTransactionUseCase(context: context),
-            dataUpdateService: container.makeDataUpdateService()
+            transactionUseCase: appDI.makeTransactionUseCase(context: context),
+            dataUpdateService: appDI.dataUpdateService
         )
     }
-    
-    @MainActor func makeHomeView() -> some View {
+
+    func makeHomeView() -> some View {
         HomeView(viewModel: makeHomeViewModel())
     }
-    
-    @MainActor func makeBreakdownView() -> some View {
-        let accounts = container.makeAccountsService(context: context)
-        let cards = container.makeCardsService(context: context)
+
+    func makeBreakdownView() -> some View {
+        let accounts = appDI.makeAccountsService(context: context)
+        let cards = appDI.makeCardsService(context: context)
         let walletUseCase = WalletUseCase(accountsService: accounts, cardsService: cards)
         let viewModel = BreakdownViewModel(walletUseCase: walletUseCase)
         return BreakdownView(viewModel: viewModel)

@@ -5,39 +5,70 @@
 //  Created by govardhan singh on 02/01/26.
 //
 
-import Combine
 import Foundation
 
-protocol DataUpdateServiceProtocol {
-    var transactionUpdated: PassthroughSubject<Void, Never> { get }
-    var walletUpdated: PassthroughSubject<Void, Never> { get }
-    var billUpdated: PassthroughSubject<Void, Never> { get }
-    
+@MainActor
+protocol DataUpdateServiceProtocol: AnyObject {
+    func transactionUpdates() -> AsyncStream<Void>
+    func walletUpdates() -> AsyncStream<Void>
+    func billUpdates() -> AsyncStream<Void>
+
     func notifyTransactionUpdated()
     func notifyWalletUpdated()
     func notifyBillUpdated()
 }
 
+@MainActor
 final class DataUpdateService: DataUpdateServiceProtocol {
-    // Shared instance for container usage, but accessed via protocol injection
     static let shared = DataUpdateService()
-    
-    // Publishers
-    let transactionUpdated = PassthroughSubject<Void, Never>()
-    let walletUpdated = PassthroughSubject<Void, Never>()
-    let billUpdated = PassthroughSubject<Void, Never>()
-    
-    private init() {}
-    
+
+    private var transactionContinuations: [UUID: AsyncStream<Void>.Continuation] = [:]
+    private var walletContinuations: [UUID: AsyncStream<Void>.Continuation] = [:]
+    private var billContinuations: [UUID: AsyncStream<Void>.Continuation] = [:]
+
+    init() {}
+
+    func transactionUpdates() -> AsyncStream<Void> {
+        makeStream(storingIn: \.transactionContinuations)
+    }
+
+    func walletUpdates() -> AsyncStream<Void> {
+        makeStream(storingIn: \.walletContinuations)
+    }
+
+    func billUpdates() -> AsyncStream<Void> {
+        makeStream(storingIn: \.billContinuations)
+    }
+
     func notifyTransactionUpdated() {
-        transactionUpdated.send()
+        broadcast(to: transactionContinuations)
     }
-    
+
     func notifyWalletUpdated() {
-        walletUpdated.send()
+        broadcast(to: walletContinuations)
     }
-    
+
     func notifyBillUpdated() {
-        billUpdated.send()
+        broadcast(to: billContinuations)
+    }
+
+    private func makeStream(
+        storingIn keyPath: ReferenceWritableKeyPath<DataUpdateService, [UUID: AsyncStream<Void>.Continuation]>
+    ) -> AsyncStream<Void> {
+        let id = UUID()
+        return AsyncStream { continuation in
+            self[keyPath: keyPath][id] = continuation
+            continuation.onTermination = { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?[keyPath: keyPath].removeValue(forKey: id)
+                }
+            }
+        }
+    }
+
+    private func broadcast(to continuations: [UUID: AsyncStream<Void>.Continuation]) {
+        for continuation in continuations.values {
+            continuation.yield(())
+        }
     }
 }

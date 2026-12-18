@@ -5,26 +5,28 @@
 //  Created by Govardhan Singh Bhati on 31/12/25.
 //
 
-import Combine
+import Observation
 import SwiftData
 import SwiftUI
 
+@Observable
 @MainActor
-class WalletViewModel: ObservableObject {
-    @Published var accounts: [AccountModel] = []
-    @Published var cards: [CardModel] = []
+class WalletViewModel {
+    var accounts: [AccountModel] = []
+    var cards: [CardModel] = []
     
-    @Published var isLoading: Bool = false
-    @Published var alertInfo: AlertInfo?
-    @Published var errorMessage: String?
+    var isLoading: Bool = false
+    var alertInfo: AlertInfo?
+    var errorMessage: String?
     
-    @Published var netWorth: Double = 0
-    @Published var totalCreditLimit: Double = 0
-    @Published var totalCreditUsed: Double = 0
+    var netWorth: Double = 0
+    var totalCreditLimit: Double = 0
+    var totalCreditUsed: Double = 0
     
     private let useCase: WalletUseCaseProtocol
     private let dataUpdateService: DataUpdateServiceProtocol
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored
+    nonisolated(unsafe) private var observationTask: Task<Void, Never>?
     
     init(useCase: WalletUseCaseProtocol, dataUpdateService: DataUpdateServiceProtocol) {
         self.useCase = useCase
@@ -32,11 +34,18 @@ class WalletViewModel: ObservableObject {
         setupSubscriptions()
     }
     
+    deinit {
+        observationTask?.cancel()
+    }
+    
     private func setupSubscriptions() {
-        dataUpdateService.walletUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in Task { await self?.load() } }
-            .store(in: &cancellables)
+        let walletStream = dataUpdateService.walletUpdates()
+        observationTask = Task { [weak self] in
+            for await _ in walletStream {
+                guard let self, !Task.isCancelled else { return }
+                await self.load()
+            }
+        }
     }
     
     func load() async {

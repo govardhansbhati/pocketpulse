@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Add Account Sheet (Updated)
 struct AddAccountSheet: View {
     @Environment(\.dismiss) var dismiss
-    @StateObject private var viewModel: AddAccountViewModel
+    @State private var viewModel: AddAccountViewModel
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
@@ -18,7 +18,7 @@ struct AddAccountSheet: View {
     var onSave: () -> Void
     
     init(viewModel: AddAccountViewModel, accountToEdit: AccountModel? = nil, onSave: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
         self.accountToEdit = accountToEdit
         self.onSave = onSave
     }

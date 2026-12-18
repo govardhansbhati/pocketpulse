@@ -5,8 +5,8 @@
 //  Created by govardhan singh on 08/09/26.
 //
 
-import Combine
 import Foundation
+import Observation
 import UIKit
 
 @MainActor
@@ -20,18 +20,19 @@ protocol TransactionDetectionServiceProtocol: AnyObject {
     func dismissTransaction(_ transaction: DetectedTransaction)
 }
 
+@Observable
 @MainActor
-final class TransactionDetectionManager: ObservableObject, TransactionDetectionServiceProtocol {
+final class TransactionDetectionManager: TransactionDetectionServiceProtocol {
     
     // MARK: - Singleton
     
     static let shared = TransactionDetectionManager()
     
-    // MARK: - Published State
+    // MARK: - Observable State
     
-    @Published var activePromptTransaction: DetectedTransaction?
-    @Published var pendingTransactions: [DetectedTransaction] = []
-    @Published var isClipboardDetectionEnabled: Bool {
+    var activePromptTransaction: DetectedTransaction?
+    var pendingTransactions: [DetectedTransaction] = []
+    var isClipboardDetectionEnabled: Bool {
         didSet {
             UserDefaults.standard.set(isClipboardDetectionEnabled, forKey: clipboardEnabledKey)
         }

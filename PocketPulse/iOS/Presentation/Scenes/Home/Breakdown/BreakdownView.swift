@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct BreakdownView: View {
-    @StateObject private var viewModel: BreakdownViewModel
+    @State private var viewModel: BreakdownViewModel
     @Environment(\.dismiss) var dismiss
     
     init(viewModel: BreakdownViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
     
     var body: some View {

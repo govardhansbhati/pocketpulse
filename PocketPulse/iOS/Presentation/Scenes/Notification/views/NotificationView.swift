@@ -9,11 +9,11 @@ import SwiftData
 import SwiftUI
 
 struct NotificationView: View {
-    @StateObject private var viewModel: NotificationViewModel
+    @State private var viewModel: NotificationViewModel
     @Environment(\.dismiss) var dismiss
     
     init(viewModel: NotificationViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
     
     var body: some View {

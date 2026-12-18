@@ -24,7 +24,7 @@ enum BorrowLendType: String, Codable, CaseIterable, Identifiable {
 /// A view that allows the user to add or edit a borrow/lend entry, including scheduling reminders.
 struct AddBorrowLendSheet: View {
     @Environment(\.dismiss) var dismiss
-    @StateObject private var viewModel: AddBorrowLendViewModel
+    @State private var viewModel: AddBorrowLendViewModel
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
@@ -32,7 +32,7 @@ struct AddBorrowLendSheet: View {
     var onSave: () -> Void
 
     init(viewModel: AddBorrowLendViewModel, itemToEdit: BorrowLendModel? = nil, onSave: @escaping () -> Void) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
         self.itemToEdit = itemToEdit
         self.onSave = onSave
     }

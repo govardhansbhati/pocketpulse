@@ -6,21 +6,23 @@
 //
 
 import Foundation
+import Observation
 import SwiftData
 import SwiftUI
 
 // MARK: - Add/Edit Account Sheet & ViewModel
+@Observable
 @MainActor
-class AddAccountViewModel: ObservableObject {
-    @Published var accountName = ""
-    @Published var accountType: AccountType = .savings
-    @Published var initialBalance = ""
-    @Published var institution = ""
-    @Published var accountNumber = ""
-    @Published var ifscCode = ""
-    @Published var openingDate: Date = .now
-    @Published var status: AccountStatus = .active
-    @Published var notes = ""
+class AddAccountViewModel {
+    var accountName = ""
+    var accountType: AccountType = .savings
+    var initialBalance = ""
+    var institution = ""
+    var accountNumber = ""
+    var ifscCode = ""
+    var openingDate: Date = .now
+    var status: AccountStatus = .active
+    var notes = ""
     
     private var accountToEdit: AccountModel?
     var isEditing: Bool { accountToEdit != nil }

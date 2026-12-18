@@ -13,42 +13,27 @@ import SwiftUI
 /// It defines the possible navigation routes and manages the presentation of sheets.
 struct BillNavigationStack: View {
     @Environment(\.modelContext) private var context
+    @Environment(AppDI.self) private var appDI
     /// The navigation path that holds the stack of pushed views.
     @State private var path = NavigationPath()
     /// A state variable to hold the sheet that should currently be presented.
     @State private var presentingSheet: BillRoute.Sheet?
-    
+
     var body: some View {
         NavigationStack(path: $path) {
-            BillFactory(context: context).makeBillView() // BillView is the root of this stack
+            appDI.billFactory(context: context).makeBillView() // BillView is the root of this stack
                 .navigationDestination(for: BillRoute.self) { route in
                     route.destination
                 }
                 .navigationBarTitleDisplayMode(.inline)
         }
         .sheet(item: $presentingSheet) { sheet in
-            // The view to present is determined by the `presentingSheet` state.
-            // We inject dependencies here.
+            let billFactory = appDI.billFactory(context: context)
             switch sheet {
             case .addBill(let bill):
-                let service = BillService(context: context)
-                let cardsService = CardsService(context: context)
-                let useCase = BillUseCase(billService: service, cardsService: cardsService)
-                let viewModel = AddBillViewModel(useCase: useCase,
-                                                 dataUpdateService: AppContainer.shared.makeDataUpdateService())
-                AddBillSheet(viewModel: viewModel, billToEdit: bill, onSave: {
-                    // Notification handled internally by ViewModel
-                })
+                billFactory.makeAddBillSheet(billToEdit: bill, onSave: {})
             case .addBorrowLend(let item):
-                let service = BillService(context: context)
-                let cardsService = CardsService(context: context)
-                let useCase = BillUseCase(billService: service,
-                                          cardsService: cardsService)
-                let viewModel = AddBorrowLendViewModel(useCase: useCase,
-                                                       dataUpdateService: AppContainer.shared.makeDataUpdateService())
-                AddBorrowLendSheet(viewModel: viewModel, itemToEdit: item, onSave: {
-                    // Notification handled internally by ViewModel
-                })
+                billFactory.makeAddBorrowLendSheet(itemToEdit: item, onSave: {})
             }
         }
         // Provide the navigation and sheet actions to the environment for child views to use.

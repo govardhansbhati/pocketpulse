@@ -5,20 +5,22 @@
 //  Created by govardhan singh bhati on 10/08/25.
 //
 
+import Observation
 import SwiftData
 import SwiftUI
 
 /// Manages the state and logic for the `AddBorrowLendSheet`.
+@Observable
 @MainActor
-class AddBorrowLendViewModel: ObservableObject {
-    @Published var name = ""
-    @Published var amount = ""
-    @Published var contact = ""
-    @Published var type: BorrowLendType = .lent
-    @Published var dueDate = Date()
+class AddBorrowLendViewModel {
+    var name = ""
+    var amount = ""
+    var contact = ""
+    var type: BorrowLendType = .lent
+    var dueDate = Date()
     
-    @Published var shouldSendReminder = true
-    @Published var reminderOption: ReminderOption = .oneDayBefore
+    var shouldSendReminder = true
+    var reminderOption: ReminderOption = .oneDayBefore
     
     private var itemToEdit: BorrowLendModel?
     var isEditing: Bool { itemToEdit != nil }

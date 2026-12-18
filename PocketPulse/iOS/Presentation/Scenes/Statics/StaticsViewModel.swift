@@ -5,28 +5,30 @@
 //  Created by govardhan singh bhati on 02/08/25.
 //
 
-import Combine
+import Observation
 import SwiftData
 import SwiftUI
 
+@Observable
 @MainActor
-class StaticsViewModel: ObservableObject {
-    // Published properties for the view
-    @Published var totalIncome: Double = 0
-    @Published var totalExpense: Double = 0
-    @Published var graphData: [DailyTotal] = []
-    @Published var filteredTransactions: [TransactionModel] = []
-    @Published var categoryStats: [ExpenseCategoryStat] = []
+class StaticsViewModel {
+    // Properties for the view
+    var totalIncome: Double = 0
+    var totalExpense: Double = 0
+    var graphData: [DailyTotal] = []
+    var filteredTransactions: [TransactionModel] = []
+    var categoryStats: [ExpenseCategoryStat] = []
     
-    @Published var minTransactionDate: Date = .now
-    @Published var maxTransactionDate: Date = .now
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+    var minTransactionDate: Date = .now
+    var maxTransactionDate: Date = .now
+    var isLoading: Bool = false
+    var errorMessage: String?
     
     private let useCase: StaticsUseCaseProtocol
     private let transactionUseCase: TransactionUseCaseProtocol
     private let dataUpdateService: DataUpdateServiceProtocol
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored
+    nonisolated(unsafe) private var observationTask: Task<Void, Never>?
     
     init(useCase: StaticsUseCaseProtocol,
          transactionUseCase: TransactionUseCaseProtocol,
@@ -37,18 +39,22 @@ class StaticsViewModel: ObservableObject {
         setupSubscriptions()
     }
     
+    deinit {
+        observationTask?.cancel()
+    }
+    
     private func setupSubscriptions() {
-        dataUpdateService.transactionUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in 
-                Task { [weak self] in
-                    guard let self = self else { return }
-                    await self.load(filter: self.currentFilter,
-                                    startDate: self.currentStartDate,
-                                    endDate: self.currentEndDate)
-                }
+        let transactionStream = dataUpdateService.transactionUpdates()
+        observationTask = Task { [weak self] in
+            for await _ in transactionStream {
+                guard let self, !Task.isCancelled else { return }
+                await self.load(
+                    filter: self.currentFilter,
+                    startDate: self.currentStartDate,
+                    endDate: self.currentEndDate
+                )
             }
-            .store(in: &cancellables)
+        }
     }
     
     // State for filter

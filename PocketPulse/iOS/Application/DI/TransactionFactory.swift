@@ -8,35 +8,31 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct TransactionFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
+
+    func makeUseCase() -> TransactionUseCaseProtocol {
+        appDI.makeTransactionUseCase(context: context)
     }
-    
-    @MainActor func makeUseCase() -> TransactionUseCaseProtocol {
-        container.makeTransactionUseCase(context: context)
-    }
-    
-    @MainActor func makeTransactionListViewModel() -> TransactionListViewModel {
+
+    func makeTransactionListViewModel() -> TransactionListViewModel {
         TransactionListViewModel(
             useCase: makeUseCase(),
-            transactionsService: container.makeTransactionsService(context: context)
+            transactionsService: appDI.makeTransactionsService(context: context)
         )
     }
-    
-    @MainActor func makeTransactionListView() -> some View {
+
+    func makeTransactionListView() -> some View {
         TransactionListView(viewModel: makeTransactionListViewModel())
     }
-    
-    @MainActor func makeAddExpenseView(initialData: DetectedTransaction? = nil) -> some View {
-        let transactionsService = container.makeTransactionsService(context: context)
-        let accountsService = container.makeAccountsService(context: context)
-        let cardsService = container.makeCardsService(context: context)
-        
+
+    func makeAddExpenseView(initialData: DetectedTransaction? = nil) -> some View {
+        let transactionsService = appDI.makeTransactionsService(context: context)
+        let accountsService = appDI.makeAccountsService(context: context)
+        let cardsService = appDI.makeCardsService(context: context)
+
         let transactionUseCase = TransactionUseCase(
             service: transactionsService,
             accountService: accountsService,
@@ -44,13 +40,13 @@ struct TransactionFactory {
         )
         let accountUseCase = AccountUseCase(service: accountsService)
         let cardUseCase = CardUseCase(service: cardsService)
-        
-        let initialAmount = initialData != nil ? String(format: "%.2f", initialData!.amount) : ""
+
+        let initialAmount = initialData.map { String(format: "%.2f", $0.amount) } ?? ""
         let viewModel = AddExpenseViewModel(
             transactionUseCase: transactionUseCase,
             accountUseCase: accountUseCase,
             cardUseCase: cardUseCase,
-            dataUpdateService: container.makeDataUpdateService(),
+            dataUpdateService: appDI.dataUpdateService,
             initialTitle: initialData?.title ?? "",
             initialAmount: initialAmount,
             initialCategory: initialData?.category ?? .food,
@@ -59,25 +55,24 @@ struct TransactionFactory {
         )
         return AddExpenseView(viewModel: viewModel)
     }
-    
-    @MainActor func makeAddIncomeView(initialData: DetectedTransaction? = nil) -> some View {
-        let transactionsService = container.makeTransactionsService(context: context)
-        let accountsService = container.makeAccountsService(context: context)
-        let cardsService = container.makeCardsService(context: context)
-        
+
+    func makeAddIncomeView(initialData: DetectedTransaction? = nil) -> some View {
+        let transactionsService = appDI.makeTransactionsService(context: context)
+        let accountsService = appDI.makeAccountsService(context: context)
+        let cardsService = appDI.makeCardsService(context: context)
+
         let transactionUseCase = TransactionUseCase(
             service: transactionsService,
             accountService: accountsService,
             cardService: cardsService
         )
-        
         let accountUseCase = AccountUseCase(service: accountsService)
-        
-        let initialAmount = initialData != nil ? String(format: "%.2f", initialData!.amount) : ""
+
+        let initialAmount = initialData.map { String(format: "%.2f", $0.amount) } ?? ""
         let viewModel = AddIncomeViewModel(
             transactionUseCase: transactionUseCase,
             accountUseCase: accountUseCase,
-            dataUpdateService: container.makeDataUpdateService(),
+            dataUpdateService: appDI.dataUpdateService,
             initialTitle: initialData?.title ?? "",
             initialAmount: initialAmount,
             initialCategory: initialData?.category ?? .salary,
@@ -86,23 +81,23 @@ struct TransactionFactory {
         )
         return AddIncomeView(viewModel: viewModel)
     }
-    
-    @MainActor func makeAddTransferView() -> some View {
-        let transactionsService = container.makeTransactionsService(context: context)
-        let accountsService = container.makeAccountsService(context: context)
-        let cardsService = container.makeCardsService(context: context)
-        
+
+    func makeAddTransferView() -> some View {
+        let transactionsService = appDI.makeTransactionsService(context: context)
+        let accountsService = appDI.makeAccountsService(context: context)
+        let cardsService = appDI.makeCardsService(context: context)
+
         let transactionUseCase = TransactionUseCase(
             service: transactionsService,
             accountService: accountsService,
             cardService: cardsService
         )
         let accountUseCase = AccountUseCase(service: accountsService)
-        
+
         let viewModel = AddTransferViewModel(
             transactionUseCase: transactionUseCase,
             accountUseCase: accountUseCase,
-            dataUpdateService: container.makeDataUpdateService()
+            dataUpdateService: appDI.dataUpdateService
         )
         return AddTransferView(viewModel: viewModel)
     }

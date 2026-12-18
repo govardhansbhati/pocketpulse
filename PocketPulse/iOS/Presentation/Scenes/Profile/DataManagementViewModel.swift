@@ -6,14 +6,16 @@
 //
 
 import Foundation
+import Observation
 import SwiftUI
 
+@Observable
 @MainActor
-final class DataManagementViewModel: ObservableObject {
-    @Published var csvData: Data?
-    @Published var isShowingShareSheet = false
-    @Published var isShowingResetAlert = false
-    @Published var errorMessage: String?
+final class DataManagementViewModel {
+    var csvData: Data?
+    var isShowingShareSheet = false
+    var isShowingResetAlert = false
+    var errorMessage: String?
     
     private let useCase: DataManagementUseCaseProtocol
     

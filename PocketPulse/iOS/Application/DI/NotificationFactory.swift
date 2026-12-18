@@ -8,25 +8,21 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct NotificationFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
-    }
-    
-    @MainActor func makeUseCase() -> NotificationUseCaseProtocol {
-        let service = container.makeNotificationService(context: context)
+
+    func makeUseCase() -> NotificationUseCaseProtocol {
+        let service = appDI.makeNotificationService(context: context)
         return NotificationUseCase(service: service)
     }
-    
-    @MainActor func makeNotificationViewModel() -> NotificationViewModel {
+
+    func makeNotificationViewModel() -> NotificationViewModel {
         NotificationViewModel(useCase: makeUseCase())
     }
-    
-    @MainActor func makeNotificationView() -> some View {
+
+    func makeNotificationView() -> some View {
         NotificationView(viewModel: makeNotificationViewModel())
     }
 }

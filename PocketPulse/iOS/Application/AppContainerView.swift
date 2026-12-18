@@ -10,7 +10,7 @@ import SwiftUI
 
 /// The root view of the application that handles high-level navigation.
 struct AppContainerView: View {
-    @ObservedObject var coordinator: NavigationCoordinator
+    let coordinator: NavigationCoordinator
     let appDI: AppDI
     
     // State for passcode lock if needed locally, though coordinator handles the flow.

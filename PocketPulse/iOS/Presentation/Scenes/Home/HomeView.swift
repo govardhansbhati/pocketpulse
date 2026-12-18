@@ -11,16 +11,16 @@ import SwiftUI
 // MARK: - Main Home View
 struct HomeView: View {
     @Environment(\.modelContext) private var context
-    @StateObject private var viewModel: HomeViewModel
+    @State private var viewModel: HomeViewModel
 
     init(viewModel: HomeViewModel? = nil) {
         if let vm = viewModel {
-            _viewModel = StateObject(wrappedValue: vm)
+            _viewModel = State(initialValue: vm)
         } else {
             // Temporary default wiring: use mock use case to satisfy required init
             let mockUseCase = MockHomeUseCase()
             let transactionUseCase = MockTransactionUseCase()
-            _viewModel = StateObject(wrappedValue: HomeViewModel(
+            _viewModel = State(initialValue: HomeViewModel(
                 useCase: mockUseCase,
                 transactionUseCase: transactionUseCase,
                 dataUpdateService: DataUpdateService.shared

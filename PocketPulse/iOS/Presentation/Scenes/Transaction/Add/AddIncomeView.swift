@@ -11,14 +11,14 @@ import SwiftUI
 struct AddIncomeView: View {
     @Environment(\.dismiss) private var dismiss
     
-    @StateObject private var viewModel: AddIncomeViewModel
+    @State private var viewModel: AddIncomeViewModel
     
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var isSaving = false
     
     init(viewModel: AddIncomeViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {

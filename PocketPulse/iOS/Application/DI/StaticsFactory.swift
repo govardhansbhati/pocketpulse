@@ -8,29 +8,25 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct StaticsFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
-    }
-    
-    @MainActor func makeUseCase() -> StaticsUseCaseProtocol {
-        let transactions = container.makeTransactionsService(context: context)
+
+    func makeUseCase() -> StaticsUseCaseProtocol {
+        let transactions = appDI.makeTransactionsService(context: context)
         return StaticsUseCase(transactions: transactions)
     }
-    
-    @MainActor func makeStaticsViewModel() -> StaticsViewModel {
+
+    func makeStaticsViewModel() -> StaticsViewModel {
         StaticsViewModel(
             useCase: makeUseCase(),
-            transactionUseCase: container.makeTransactionUseCase(context: context),
-            dataUpdateService: container.makeDataUpdateService()
+            transactionUseCase: appDI.makeTransactionUseCase(context: context),
+            dataUpdateService: appDI.dataUpdateService
         )
     }
-    
-    @MainActor func makeStaticsView() -> some View {
+
+    func makeStaticsView() -> some View {
         StaticsView(viewModel: makeStaticsViewModel())
     }
 }

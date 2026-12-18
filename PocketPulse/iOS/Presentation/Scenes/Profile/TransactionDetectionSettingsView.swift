@@ -8,13 +8,14 @@
 import SwiftUI
 
 struct TransactionDetectionSettingsView: View {
-    @ObservedObject private var manager = TransactionDetectionManager.shared
+    @Environment(TransactionDetectionManager.self) private var manager
     @Environment(\.dismiss) private var dismiss
     
     @State private var showingTestAlert = false
     @State private var testAlertMessage = ""
     
     var body: some View {
+        @Bindable var manager = manager
         ZStack {
             BackgroundView()
             

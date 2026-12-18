@@ -8,46 +8,42 @@
 import SwiftData
 import SwiftUI
 
+@MainActor
 struct WalletFactory {
-    let container: AppContainer
+    let appDI: AppDI
     let context: ModelContext
-    
-    init(container: AppContainer = .shared, context: ModelContext) {
-        self.container = container
-        self.context = context
-    }
-    
-    @MainActor func makeUseCase() -> WalletUseCaseProtocol {
-        let accountsService = container.makeAccountsService(context: context)
-        let cardsService = container.makeCardsService(context: context)
+
+    func makeUseCase() -> WalletUseCaseProtocol {
+        let accountsService = appDI.makeAccountsService(context: context)
+        let cardsService = appDI.makeCardsService(context: context)
         return WalletUseCase(accountsService: accountsService, cardsService: cardsService)
     }
-    
-    @MainActor func makeWalletViewModel() -> WalletViewModel {
-        WalletViewModel(useCase: makeUseCase(), dataUpdateService: container.makeDataUpdateService())
+
+    func makeWalletViewModel() -> WalletViewModel {
+        WalletViewModel(useCase: makeUseCase(), dataUpdateService: appDI.dataUpdateService)
     }
-    
-    @MainActor func makeWalletView() -> some View {
+
+    func makeWalletView() -> some View {
         WalletView(viewModel: makeWalletViewModel())
     }
-    
-    @MainActor func makeAddCardSheet(cardToEdit: CardModel?, onSave: @escaping () -> Void) -> some View {
-        let service = container.makeCardsService(context: context)
+
+    func makeAddCardSheet(cardToEdit: CardModel?, onSave: @escaping () -> Void) -> some View {
+        let service = appDI.makeCardsService(context: context)
         let useCase = CardUseCase(service: service)
         let viewModel = AddCardViewModel(
             useCase: useCase,
-            dataUpdateService: container.makeDataUpdateService(),
+            dataUpdateService: appDI.dataUpdateService,
             cardToEdit: cardToEdit
         )
         return AddCardSheet(viewModel: viewModel, cardToEdit: cardToEdit, onSave: onSave)
     }
-    
-    @MainActor func makeAddAccountSheet(accountToEdit: AccountModel?, onSave: @escaping () -> Void) -> some View {
-        let service = container.makeAccountsService(context: context)
+
+    func makeAddAccountSheet(accountToEdit: AccountModel?, onSave: @escaping () -> Void) -> some View {
+        let service = appDI.makeAccountsService(context: context)
         let useCase = AccountUseCase(service: service)
         let viewModel = AddAccountViewModel(
             useCase: useCase,
-            dataUpdateService: container.makeDataUpdateService(),
+            dataUpdateService: appDI.dataUpdateService,
             accountToEdit: accountToEdit
         )
         return AddAccountSheet(viewModel: viewModel, accountToEdit: accountToEdit, onSave: onSave)

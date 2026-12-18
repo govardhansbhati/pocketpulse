@@ -5,26 +5,28 @@
 //  Created by govardhan singh on 17/07/25.
 //
 
-import Combine
 import Foundation
+import Observation
 
+@Observable
 @MainActor
-final class HomeViewModel: ObservableObject {
-    @Published var currentBalance: Double = 0
-    @Published var totalIncome: Double = 0
-    @Published var totalExpense: Double = 0
-    @Published var budgetLimit: Double = 50000 // Mock/Default
-    @Published var currentMonthlySpending: Double = 0
-    @Published var cards: [CardModel] = []
-    @Published var recentTransactions: [TransactionModel] = []
-    @Published var welcomeMessage: String = AppStrings.Home.welcomeMessage
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String?
+final class HomeViewModel {
+    var currentBalance: Double = 0
+    var totalIncome: Double = 0
+    var totalExpense: Double = 0
+    var budgetLimit: Double = 50000 // Mock/Default
+    var currentMonthlySpending: Double = 0
+    var cards: [CardModel] = []
+    var recentTransactions: [TransactionModel] = []
+    var welcomeMessage: String = AppStrings.Home.welcomeMessage
+    var isLoading: Bool = false
+    var errorMessage: String?
     
     private let useCase: HomeUseCaseProtocol
     private let transactionUseCase: TransactionUseCaseProtocol
     private let dataUpdateService: DataUpdateServiceProtocol
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored
+    nonisolated(unsafe) private var observationTask: Task<Void, Never>?
     
     init(useCase: HomeUseCaseProtocol,
          transactionUseCase: TransactionUseCaseProtocol,
@@ -35,22 +37,37 @@ final class HomeViewModel: ObservableObject {
         setupSubscriptions()
     }
     
+    deinit {
+        observationTask?.cancel()
+    }
+    
     private func setupSubscriptions() {
-        // Subscribe to data updates
-        dataUpdateService.transactionUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in Task { await self?.load() } }
-            .store(in: &cancellables)
-            
-        dataUpdateService.walletUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in Task { await self?.load() } }
-            .store(in: &cancellables)
-            
-        dataUpdateService.billUpdated
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in Task { await self?.load() } }
-            .store(in: &cancellables)
+        let transactionStream = dataUpdateService.transactionUpdates()
+        let walletStream = dataUpdateService.walletUpdates()
+        let billStream = dataUpdateService.billUpdates()
+        
+        observationTask = Task { [weak self] in
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask { [weak self] in
+                    for await _ in transactionStream {
+                        guard let self, !Task.isCancelled else { return }
+                        await self.load()
+                    }
+                }
+                group.addTask { [weak self] in
+                    for await _ in walletStream {
+                        guard let self, !Task.isCancelled else { return }
+                        await self.load()
+                    }
+                }
+                group.addTask { [weak self] in
+                    for await _ in billStream {
+                        guard let self, !Task.isCancelled else { return }
+                        await self.load()
+                    }
+                }
+            }
+        }
     }
     
     func deleteTransaction(_ transaction: TransactionModel) async {

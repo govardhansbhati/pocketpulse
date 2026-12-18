@@ -1,8 +1,10 @@
-import Combine
+import Observation
 import SwiftUI
 
-class CardDetailViewModel: ObservableObject {
-    @Published var card: CardModel
+@Observable
+@MainActor
+class CardDetailViewModel {
+    var card: CardModel
     
     init(card: CardModel) {
         self.card = card

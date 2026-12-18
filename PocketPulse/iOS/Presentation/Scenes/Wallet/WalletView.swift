@@ -27,7 +27,7 @@ enum WalletTab: String, CaseIterable, Identifiable {
 struct WalletView: View {
     // MARK: - Properties
     
-    @StateObject private var viewModel: WalletViewModel
+    @State private var viewModel: WalletViewModel
     
     /// An action to navigate to a detail view, injected from the parent navigation stack.
     @Environment(\.navigateWallet) private var navigate
@@ -39,9 +39,9 @@ struct WalletView: View {
     
     init(viewModel: WalletViewModel? = nil) {
         if let vm = viewModel {
-            _viewModel = StateObject(wrappedValue: vm)
+            _viewModel = State(initialValue: vm)
         } else {
-             _viewModel = StateObject(wrappedValue: WalletViewModel(
+             _viewModel = State(initialValue: WalletViewModel(
                 useCase: MockWalletUseCase(),
                 dataUpdateService: DataUpdateService.shared
              ))

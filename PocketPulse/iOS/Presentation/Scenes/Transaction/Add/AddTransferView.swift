@@ -10,13 +10,13 @@ import SwiftUI
 
 struct AddTransferView: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var viewModel: AddTransferViewModel
+    @State private var viewModel: AddTransferViewModel
     
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
     init(viewModel: AddTransferViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {

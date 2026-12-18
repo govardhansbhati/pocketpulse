@@ -12,13 +12,13 @@ import SwiftUI
 struct AddExpenseView: View {
     @Environment(\.dismiss) private var dismiss
     
-    @StateObject private var viewModel: AddExpenseViewModel
+    @State private var viewModel: AddExpenseViewModel
     
     @State private var validationError: ValidationError?
     @State private var isSaving = false
     
     init(viewModel: AddExpenseViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
